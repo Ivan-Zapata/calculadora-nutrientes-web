@@ -1,0 +1,697 @@
+/* Estructura General */
+.contenedor-principal {
+  display: flex;
+  flex-wrap: wrap;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f4f7f6;
+  height: 100vh;
+  padding: 40px;
+  gap: 80px;
+  transition: background-color 0.3s ease;
+}
+
+/* Modo oscuro */
+body.dark-mode {
+  background-color: #1a1a2e;
+  color: #e0e0e0;
+}
+
+body.dark-mode .contenedor-principal {
+  background-color: #16213e;
+}
+
+body.dark-mode .tarjeta-alimento {
+  background-color: #1a1a2e;
+  color: #e0e0e0;
+}
+
+body.dark-mode .info-alimento h3 {
+  color: #e0e0e0;
+}
+
+body.dark-mode .info-alimento span {
+  color: #00d4ff;
+}
+
+body.dark-mode .dropdown-resultados {
+  background-color: #1a1a2e;
+  border-color: #333;
+}
+
+body.dark-mode .item-resultado {
+  color: #e0e0e0;
+}
+
+body.dark-mode .item-resultado:hover {
+  background-color: #2a2a4e;
+}
+
+body.dark-mode .input-busqueda,
+body.dark-mode .controles-alimento input {
+  background-color: #1a1a2e;
+  color: #e0e0e0;
+  border-color: #333;
+}
+
+body.dark-mode .auth-contenedor {
+  background-color: #1a1a2e;
+  color: #e0e0e0;
+}
+
+body.dark-mode .auth-input {
+  background-color: #16213e;
+  color: #e0e0e0;
+  border-color: #333;
+}
+
+body.dark-mode .app-navbar {
+  background-color: #0f0f1a;
+}
+
+.columna-izquierda {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 16px;
+}
+
+.columna-derecha {
+  width: 500px;
+  position: relative;
+}
+
+/* Buscador */
+.titulo-app {
+  color: #333;
+  margin-bottom: 25px;
+}
+
+.buscador-contenedor {
+  position: relative;
+  margin-bottom: 30px;
+}
+
+.input-busqueda {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  font-size: 16px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.dropdown-resultados {
+  position: absolute;
+  width: 100%;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 0 0 10px 10px;
+  z-index: 10;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.item-resultado {
+  padding: 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #eee;
+}
+
+.item-resultado:hover {
+  background-color: #f0f7ff;
+}
+
+.item-resultado {
+  transition: background-color 0.2s ease, padding-left 0.2s ease;
+}
+
+.item-resultado:hover {
+  padding-left: 16px;
+}
+
+/* Animaciones keyframes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app-modal {
+  animation: fadeIn 0.3s ease;
+}
+
+.dropdown-resultados {
+  animation: slideDown 0.2s ease;
+}
+
+/* Animación de barra de progreso */
+.fill {
+  background: #4fd1c5;
+  height: 100%;
+  transition: width 0.5s ease;
+}
+
+/* Animación para botones de eliminar */
+.controles-alimento button {
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.controles-alimento button:hover {
+  transform: rotate(90deg) scale(1.1);
+  background-color: #ef5350;
+}
+
+.btn-exportar {
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-exportar:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.btn-exportar:active {
+  transform: translateY(0);
+}
+
+/* Tarjetas de Alimentos */
+.tarjeta-alimento {
+  background: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 15px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: fadeInUp 0.3s ease;
+}
+
+.tarjeta-alimento:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+
+.info-alimento h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.info-alimento span {
+  color: #0088FE;
+  font-weight: bold;
+}
+
+.controles-alimento {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.controles-alimento input {
+  width: 70px;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  text-align: center;
+}
+
+.controles-alimento button {
+  background: #ffebee;
+  color: #ef5350;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+}
+
+/* Panel de Resumen (Derecha) */
+.resumen-card {
+  background-color: #1a365d;
+  color: white;
+  padding: 30px;
+  border-radius: 30px;
+  position: relative;
+  top: 40px;
+
+  position: sticky;
+  top: 20px;
+  z-index: auto;
+
+}
+
+.resumen-card::-webkit-scrollbar {
+  width: 6px;
+}
+
+.resumen-card::-webkit-scrollbar-thumb {
+  background: #2d4a77;
+  border-radius: 10px;
+}
+
+.resumen-card h2 { margin-top: 0; font-size: 1.5rem; }
+.kcal-total { margin: 10px 0; }
+
+.kcal-total {
+  font-size: 48px;
+  font-weight: 300;
+  margin: 20px 0;
+}
+
+.kcal-total span {
+  font-size: 18px;
+  color: #cbd5e0;
+}
+
+.micronutrientes h3 {
+  font-size: 18px;
+  margin-top: 30px;
+  border-bottom: 1px solid #2d4a77;
+  padding-bottom: 10px;
+}
+
+.micronutrientes {
+  margin-bottom: 25px;
+}
+
+/* Barras de Progreso */
+.barra-progreso-item {
+  margin-top: 15px;
+}
+
+.labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.track {
+  background: #2d4a77;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.fill {
+  background: #4fd1c5;
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.tres {
+  margin: 80rem;
+  padding: 50px;
+}
+
+.btn-guardar {
+  background-color: #4fd1c5;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  margin-top: 20px;
+  width: 100%;
+  font-weight: bold;
+}
+
+.input-fecha {
+  margin-top: 10px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e0;
+}
+
+/* Estilos para el Historial y Acciones */
+.seccion-historial {
+  position: relative;
+  top: 5px; /* AJUSTA según la altura real del resumen */
+  margin-top: 10px;
+  z-index: auto;
+  background: #fff;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.label-historial {
+  display: block;
+  font-size: 14px;
+  color: #cbd5e0;
+  margin-bottom: 5px;
+}
+
+.input-fecha {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #2d4a77;
+  background-color: #2d4a77;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s;
+}
+
+.input-fecha:hover {
+  background-color: #385a8a;
+}
+
+.btn-guardar {
+  width: 100%;
+  background-color: #4fd1c5;
+  color: #1a365d;
+  padding: 15px;
+  border-radius: 12px;
+  border: none;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.1s, background-color 0.2s;
+  margin-top: 10px;
+}
+
+.btn-guardar:hover {
+  background-color: #38b2ac;
+  transform: translateY(-2px);
+}
+
+.btn-guardar:active {
+  transform: translateY(0);
+}
+
+/* 2. Estilo para el botón de limpiar */
+.btn-limpiar-todo {
+  align-self: flex-end;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fc8181; /* Color rojizo suave */
+  border: 1px solid #fc8181;
+  padding: 8px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  margin-bottom: 10px;
+  padding: 6px;
+}
+
+.btn-limpiar-todo:hover {
+  background: #fc8181;
+  color: white;
+}
+
+.btn-guardar, .btn-limpiar-todo {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  padding: 12px;
+  transition: all 0.2s;
+}
+
+.app-btn-login,
+.app-btn-logout {
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.app-btn-login:hover,
+.app-btn-logout:hover {
+  transform: scale(1.05);
+}
+
+.btn-guardar:hover {
+  background-color: #38b2ac;
+  transform: translateY(-2px);
+}
+
+.btn-guardar:active {
+  transform: translateY(0);
+}
+
+.btn-limpiar-todo:hover {
+  background: #fc8181;
+  color: white;
+}
+
+.auth-btn-submit {
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.auth-btn-submit:hover {
+  transform: scale(1.02);
+  background-color: #0077e6;
+}
+/* 2. Contenedor del Gráfico (El culpable del solapamiento) */
+.grafico-contenedor {
+  width: 100%;
+  height: 300px; /* Forzamos altura */
+  min-height: 250px;
+  margin-bottom: 20px;
+  position: relative; /* Crea un marco de referencia */
+  
+}
+
+.sticky-panel {
+  position: sticky;
+  top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Auth */
+.auth-contenedor {
+  max-width: 400px;
+  margin: 100px auto;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+}
+
+.auth-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-input {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+.auth-btn-submit {
+  padding: 10px;
+  background: #0088FE;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.auth-btn-toggle {
+  margin-top: 10px;
+  background: none;
+  border: none;
+  color: blue;
+  cursor: pointer;
+}
+
+/* App */
+.app-navbar {
+  padding: 10px;
+  background: #1a365d;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background-color 0.3s ease;
+}
+
+.app-btn-theme {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 5px 10px;
+  transition: transform 0.2s ease;
+}
+
+.app-btn-theme:hover {
+  transform: scale(1.1);
+}
+
+.app-btn-logout {
+  background: red;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  padding: 8px 15px;
+}
+
+.app-btn-login {
+  background: #4fd1c5;
+  color: #1a365d;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  padding: 8px 15px;
+  font-weight: bold;
+}
+
+.app-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.app-modal-content {
+  position: relative;
+}
+
+.app-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Responsive móvil */
+@media (max-width: 768px) {
+  .contenedor-principal {
+    flex-direction: column;
+    padding: 20px;
+    gap: 20px;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .columna-izquierda,
+  .columna-derecha {
+    width: 100%;
+    flex: none;
+  }
+
+  .columna-derecha {
+    position: relative;
+  }
+
+  .sticky-panel {
+    position: relative;
+    top: 0;
+  }
+
+  .resumen-card {
+    position: relative;
+    top: 0;
+    margin-bottom: 20px;
+  }
+
+  .app-navbar {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+    padding: 15px;
+  }
+
+  .app-navbar div {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tarjeta-alimento {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .controles-alimento {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .auth-contenedor {
+    margin: 20px;
+    max-width: none;
+  }
+
+  .app-modal-content {
+    width: 90%;
+    max-width: 400px;
+  }
+
+  .kcal-total {
+    font-size: 36px !important;
+  }
+
+  .grafico-contenedor {
+    height: 250px;
+  }
+}
+
+@media (max-width: 480px) {
+  .contenedor-principal {
+    padding: 15px;
+  }
+
+  .titulo-app {
+    font-size: 24px;
+  }
+
+  .input-busqueda {
+    font-size: 14px;
+    padding: 12px;
+  }
+
+  .tarjeta-alimento {
+    padding: 15px;
+  }
+
+  .info-alimento h3 {
+    font-size: 16px;
+  }
+
+  .resumen-card {
+    padding: 20px;
+  }
+}
