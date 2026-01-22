@@ -40,6 +40,15 @@ body.dark-mode .dropdown-resultados {
 
 body.dark-mode .item-resultado {
   color: #e0e0e0;
+  border-bottom-color: #333;
+}
+
+body.dark-mode .item-resultado:hover {
+  background-color: #2a2a4e;
+}
+
+body.dark-mode .item-resultado {
+  color: #e0e0e0;
 }
 
 body.dark-mode .item-resultado:hover {
@@ -76,7 +85,8 @@ body.dark-mode .app-navbar {
 
 .columna-derecha {
   width: 500px;
-  position: relative;
+  position: sticky;
+  top: 40px;
 }
 
 /* Buscador */
@@ -91,12 +101,13 @@ body.dark-mode .app-navbar {
 }
 
 .input-busqueda {
-  width: 100%;
-  padding: 15px;
-  border-radius: 10px;
+  width: 98%;
+  padding: 10px 12px;
+  border-radius: 8px;
   border: 1px solid #ddd;
-  font-size: 16px;
+  font-size: 14px;
   box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  height: 40px;
 }
 
 .dropdown-resultados {
@@ -105,8 +116,10 @@ body.dark-mode .app-navbar {
   background: white;
   border: 1px solid #ddd;
   border-radius: 0 0 10px 10px;
-  z-index: 10;
+  z-index: 1000;
   box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  max-height: 200px;
+  overflow-y: auto;
 }
 
 .item-resultado {
@@ -256,13 +269,7 @@ body.dark-mode .app-navbar {
   color: white;
   padding: 30px;
   border-radius: 30px;
-  position: relative;
-  top: 40px;
-
-  position: sticky;
-  top: 20px;
-  z-index: auto;
-
+  margin-bottom: 20px;
 }
 
 .resumen-card::-webkit-scrollbar {
@@ -351,14 +358,11 @@ body.dark-mode .app-navbar {
 
 /* Estilos para el Historial y Acciones */
 .seccion-historial {
-  position: relative;
-  top: 5px; /* AJUSTA según la altura real del resumen */
-  margin-top: 10px;
-  z-index: auto;
   background: #fff;
   padding: 16px;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  margin-top: 20px;
 }
 
 .label-historial {
@@ -379,6 +383,7 @@ body.dark-mode .app-navbar {
   cursor: pointer;
   outline: none;
   transition: background-color 0.2s;
+  box-sizing: border-box;
 }
 
 .input-fecha:hover {
@@ -480,11 +485,157 @@ body.dark-mode .app-navbar {
 }
 
 .sticky-panel {
-  position: sticky;
-  top: 40px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* Comparación con ayer */
+.comparacion-ayer {
+  margin-bottom: 15px;
+  padding: 10px;
+  background: #f7fafc;
+  border-radius: 8px;
+  border-left: 4px solid #48bb78;
+}
+
+body.dark-mode .comparacion-ayer {
+  background: #1a1a2e;
+}
+
+.comparacion-ayer.negativo {
+  border-left-color: #f56565;
+}
+
+.comparacion-texto {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 5px;
+}
+
+body.dark-mode .comparacion-texto {
+  color: #aaa;
+}
+
+.comparacion-valor {
+  font-size: 14px;
+  font-weight: bold;
+  color: #48bb78;
+}
+
+.comparacion-valor.negativo {
+  color: #f56565;
+}
+
+/* Meta de proteínas */
+.meta-section {
+  margin-bottom: 20px;
+}
+
+.meta-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.meta-label {
+  font-size: 14px;
+  color: #666;
+}
+
+body.dark-mode .meta-label {
+  color: #aaa;
+}
+
+.meta-input {
+  width: 80px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid #ddd;
+  background: white;
+  color: #333;
+}
+
+body.dark-mode .meta-input {
+  background: #1a1a2e;
+  color: #e0e0e0;
+  border-color: #333;
+}
+
+.barra-meta {
+  background: #e0e0e0;
+  border-radius: 10px;
+  height: 12px;
+  overflow: hidden;
+}
+
+body.dark-mode .barra-meta {
+  background: #2d4a77;
+}
+
+.fill-meta {
+  background: #4fd1c5;
+  height: 100%;
+  transition: width 0.5s ease;
+  border-radius: 10px;
+}
+
+.fill-meta.completa {
+  background: #48bb78;
+}
+
+.meta-porcentaje {
+  font-size: 12px;
+  color: #666;
+  margin-top: 5px;
+}
+
+.meta-porcentaje.completa {
+  color: #48bb78;
+}
+
+/* Botones de exportar */
+.export-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.btn-csv {
+  flex: 1;
+  background: #667eea;
+  color: white;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.btn-pdf {
+  flex: 1;
+  background: #ed8936;
+  color: white;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-csv:hover,
+.btn-pdf:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.btn-csv:active,
+.btn-pdf:active {
+  transform: translateY(0);
 }
 
 /* Auth */
@@ -537,6 +688,19 @@ body.dark-mode .app-navbar {
   transition: background-color 0.3s ease;
 }
 
+.app-welcome {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.navbar-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
 .app-btn-theme {
   background: none;
   border: none;
@@ -551,12 +715,18 @@ body.dark-mode .app-navbar {
 }
 
 .app-btn-logout {
-  background: red;
+  background: #6c757d;
   color: white;
   border: none;
-  border-radius: 5px;
+  border-radius: 8px;
   cursor: pointer;
-  padding: 8px 15px;
+  padding: 10px 16px;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.app-btn-logout:hover {
+  background: #5a6268;
 }
 
 .app-btn-login {
@@ -614,6 +784,7 @@ body.dark-mode .app-navbar {
 
   .columna-derecha {
     position: relative;
+    top: 0;
   }
 
   .sticky-panel {
@@ -621,9 +792,12 @@ body.dark-mode .app-navbar {
     top: 0;
   }
 
+  .seccion-historial {
+    margin-top: 10px;
+  }
+
   .resumen-card {
     position: relative;
-    top: 0;
     margin-bottom: 20px;
   }
 

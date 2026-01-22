@@ -9,17 +9,21 @@ const Auth = ({ onLoginSuccess }) => {
     e.preventDefault();
     const ruta = esRegistro ? '/auth/register' : '/auth/login';
     try {
+      console.log("Sending request to:", ruta, "with data:", formData);
       const res = await api.post(ruta, formData);
+      console.log("Response received:", res);
       if (!esRegistro) {
         // Si es login, guardamos el token y el nombre
-        localStorage.setItem('token', res.data.token);
-        localStorage.setItem('userNombre', res.data.user.nombre);
+        localStorage.setItem('token', res.token);
+        localStorage.setItem('userNombre', res.user.nombre);
         onLoginSuccess(); // Avisamos a App.js que ya entramos
       } else {
         alert("Registro exitoso, ahora inicia sesión");
         setEsRegistro(false);
       }
     } catch (err) {
+      console.error("Error in handleSubmit:", err);
+      console.error("Error response:", err.response);
       alert("Error: " + (err.response?.data?.msg || "Algo salió mal"));
     }
   };

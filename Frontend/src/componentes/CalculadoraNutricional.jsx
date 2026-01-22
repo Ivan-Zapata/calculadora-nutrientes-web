@@ -1,14 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Label, Legend  } from 'recharts';
-import { data } from '../JSON/data'
-/* import axios from 'axios'; */
 import api from '../api'
 
 
 const COLORS = ['#0088FE', '#FFBB28', '#FF8042'];
 
 const CalculadoraNutricional = ({ isLoggedIn, isDarkMode }) => {
-  const [datos] = useState(data[0].alimentos)
+  const [datos, setDatos] = useState([])
   const [busqueda, setBusqueda] = useState('');
   const [listaConsumo, setListaConsumo] = useState(() => {
     const saved = localStorage.getItem('listaConsumoTemp');
@@ -47,9 +45,39 @@ const CalculadoraNutricional = ({ isLoggedIn, isDarkMode }) => {
     localStorage.setItem('metaProteinas', String(metaProteinas));
   }, [metaProteinas]);
 
+  useEffect(() => {
+    const cargarAlimentos = async () => {
+      try {
+        const response = await api.get('/alimentos');
+        const alimentosAdaptados = response.map(item => ({
+          id: item.id,
+          nombre: item.nombre,
+          nutrientes: {
+            energia: { valor: Number(item.calorias_100g), unidad: "kcal" },
+            proteinas: { valor: Number(item.proteinas_100g), unidad: "g" },
+            grasas_totales: { valor: Number(item.grasas_100g), unidad: "g" },
+            carbohidratos_totales: { valor: Number(item.carbohidratos_100g), unidad: "g" },
+            potasio: { valor: Number(item.potasio_mg), unidad: "mg" }
+          },
+          vitaminas_minerales: {
+            hierro: { valor: Number(item.hierro_mg), unidad: "mg" }
+          }
+        }));
+        setDatos(alimentosAdaptados);
+        console.log('Alimentos cargados:', alimentosAdaptados.length);
+      } catch (err) {
+        console.error('Error cargando alimentos:', err);
+        setDatos([]);
+      }
+    };
+    cargarAlimentos();
+  }, []);
+
   const resultadosFiltradosLocales = useMemo(() => {
     if (busqueda.length > 1) {
-      return datos.filter(a => a.nombre && a.nombre.toLowerCase().includes(busqueda.toLowerCase()));
+      const filtered = datos.filter(a => a.nombre && a.nombre.toLowerCase().includes(busqueda.toLowerCase()));
+      console.log('Búsqueda:', busqueda, 'Resultados:', filtered.length);
+      return filtered;
     }
     return [];
   }, [busqueda, datos]);
@@ -266,147 +294,98 @@ const exportarPDF = () => {
 
       <div className="columna-derecha">
         <div className="sticky-panel">
-          <div className="resumen-card">
-          <button onClick={limpiarLista} className="btn-limpiar-todo">
-            Limpiar Lista
-          </button>
-          <h2>Total Consumido</h2>
-          <div className="kcal-total">{totales.proteinas.toFixed(0)} <span >g Proteínas</span></div>
-          
-          {comparacionAyer && (
-            <div style={{ 
-              marginBottom: '15px', 
-              padding: '10px', 
-              background: isDarkMode ? '#1a1a2e' : '#f7fafc', 
-              borderRadius: '8px',
-              borderLeft: `4px solid ${totales.proteinas >= comparacionAyer.proteinas ? '#48bb78' : '#f56565'}`
-            }}>
-              <div style={{ fontSize: '12px', color: isDarkMode ? '#aaa' : '#666', marginBottom: '5px' }}>
-                Ayer: {comparacionAyer.proteinas.toFixed(0)}g proteínas
-              </div>
-              <div style={{ 
-                fontSize: '14px', 
-                fontWeight: 'bold',
-                color: totales.proteinas >= comparacionAyer.proteinas ? '#48bb78' : '#f56565' 
-              }}>
-                {totales.proteinas > comparacionAyer.proteinas ? '↑' : totales.proteinas < comparacionAyer.proteinas ? '↓' : '='} 
-                {Math.abs(((totales.proteinas - comparacionAyer.proteinas) / comparacionAyer.proteinas * 100)).toFixed(1)}% vs ayer
-              </div>
-            </div>
-          )}
-          
-          <div style={{ marginBottom: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <span style={{ fontSize: '14px', color: isDarkMode ? '#aaa' : '#666' }}>Meta: {metaProteinas}g</span>
-              <input 
-                type="number" 
-                value={metaProteinas} 
-                onChange={(e) => setMetaProteinas(Number(e.target.value))}
-                style={{ 
-                  width: '80px', 
-                  padding: '4px 8px', 
-                  borderRadius: '5px', 
-                  border: '1px solid #ddd',
-                  background: isDarkMode ? '#1a1a2e' : 'white',
-                  color: isDarkMode ? '#e0e0e0' : '#333'
-                }}
-              />
-            </div>
-            <div style={{ 
-              background: isDarkMode ? '#2d4a77' : '#e0e0e0', 
-              borderRadius: '10px', 
-              height: '12px', 
-              overflow: 'hidden' 
-            }}>
-              <div style={{ 
-                background: Math.min((totales.proteinas / metaProteinas) * 100, 100) >= 100 ? '#48bb78' : '#4fd1c5',
-                width: `${Math.min((totales.proteinas / metaProteinas) * 100, 100)}%`,
-                height: '100%',
-                transition: 'width 0.5s ease',
-                borderRadius: '10px'
-              }}></div>
-            </div>
-            <div style={{ 
-              fontSize: '12px', 
-              color: Math.min((totales.proteinas / metaProteinas) * 100, 100) >= 100 ? '#48bb78' : '#666',
-              marginTop: '5px' 
-            }}>
-              {Math.min((totales.proteinas / metaProteinas) * 100, 100).toFixed(0)}% de la meta
-            </div>
-          </div>
-          
-          <div className="grafico-contenedor">
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie data={dataGrafico} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value" label={labelPie} labelLine={true} position="outside">
-                  {dataGrafico.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Legend layout="horizontal" verticalAlign="bottom" align="center" />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+           <div className="resumen-card">
+           <button onClick={limpiarLista} className="btn-limpiar-todo">
+             Limpiar Lista
+           </button>
+           <h2>Total Consumido</h2>
+           <div className="kcal-total">{totales.proteinas.toFixed(0)} <span >g Proteínas</span></div>
 
-          <div className="micronutrientes">
-            <h3>Minerales clave</h3>
-            <div className="barra-progreso-item">
-              <div className="labels"><span>Potasio</span> <span>{totales.potasio.toFixed(0)}mg</span></div>
-              <div className="track"><div className="fill" style={{ width: `${Math.min((totales.potasio/4700)*100, 100)}%` }}></div></div>
-            </div>
-            <div className="barra-progreso-item">
-              <div className="labels"><span>Hierro</span> <span>{totales.hierro.toFixed(1)}mg</span></div>
-              <div className="track"><div className="fill" style={{ width: `${Math.min((totales.hierro/18)*100, 100)}%`, backgroundColor: '#ff8042' }}></div></div>
-            </div>
-          </div>
-        </div>
-        {isLoggedIn && (
-        <div className="seccion-historial">
-          <div>
-            <label className="label-historial">Consultar Historial:</label>
-            <input 
-              type="date" 
-              className="input-fecha"
-              defaultValue={new Date().toISOString().split('T')[0]}
-              onChange={(e) => cargarHistorial(e.target.value)}
-            />
-          </div>
+            {comparacionAyer && (
+              <div className={`comparacion-ayer ${totales.proteinas >= comparacionAyer.proteinas ? '' : 'negativo'}`}>
+                <div className="comparacion-texto">
+                  Ayer: {comparacionAyer.proteinas.toFixed(0)}g proteínas
+                </div>
+                <div className={`comparacion-valor ${totales.proteinas >= comparacionAyer.proteinas ? '' : 'negativo'}`}>
+                  {totales.proteinas > comparacionAyer.proteinas ? '↑' : totales.proteinas < comparacionAyer.proteinas ? '↓' : '='}
+                  {Math.abs(((totales.proteinas - comparacionAyer.proteinas) / comparacionAyer.proteinas * 100)).toFixed(1)}% vs ayer
+                </div>
+              </div>
+            )}
 
-          <button onClick={guardarEnHistorial} className="btn-guardar">
-            Guardar Consumo de Hoy
-          </button>
-          
-          <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
-            <button onClick={exportarCSV} className="btn-exportar" style={{ 
-              flex: 1, 
-              background: '#667eea', 
-              color: 'white', 
-              padding: '10px', 
-              borderRadius: '8px', 
-              border: 'none', 
-              cursor: 'pointer',
-              fontSize: '14px',
-              fontWeight: 'bold'
-            }}>
-              📄 CSV
-            </button>
-            <button onClick={exportarPDF} className="btn-exportar" style={{ 
-              flex: 1, 
-              background: '#ed8936', 
-              color: 'white', 
-              padding: '10px', 
-              borderRadius: '8px', 
-              border: 'none', 
-              cursor: 'pointer',
-              fontSize: '14px',
-              fontWeight: 'bold'
-            }}>
-              📑 PDF
-            </button>
-          </div>
-        </div>
-        )}
-        </div>
+            <div className="meta-section">
+              <div className="meta-header">
+                <span className="meta-label">Meta: {metaProteinas}g</span>
+                <input
+                  type="number"
+                  value={metaProteinas}
+                  onChange={(e) => setMetaProteinas(Number(e.target.value))}
+                  className="meta-input"
+                />
+              </div>
+              <div className="barra-meta">
+                <div
+                  className={`fill-meta ${Math.min((totales.proteinas / metaProteinas) * 100, 100) >= 100 ? 'completa' : ''}`}
+                  style={{ width: `${Math.min((totales.proteinas / metaProteinas) * 100, 100)}%` }}
+                ></div>
+              </div>
+              <div className={`meta-porcentaje ${Math.min((totales.proteinas / metaProteinas) * 100, 100) >= 100 ? 'completa' : ''}`}>
+                {Math.min((totales.proteinas / metaProteinas) * 100, 100).toFixed(0)}% de la meta
+              </div>
+            </div>
+
+           <div className="grafico-contenedor">
+             <ResponsiveContainer width="100%" height={300}>
+               <PieChart>
+                 <Pie data={dataGrafico} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value" label={labelPie} labelLine={true} position="outside">
+                   {dataGrafico.map((entry, index) => (
+                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                   ))}
+                 </Pie>
+                 <Legend layout="horizontal" verticalAlign="bottom" align="center" />
+               </PieChart>
+             </ResponsiveContainer>
+           </div>
+
+           <div className="micronutrientes">
+             <h3>Minerales clave</h3>
+             <div className="barra-progreso-item">
+               <div className="labels"><span>Potasio</span> <span>{totales.potasio.toFixed(0)}mg</span></div>
+               <div className="track"><div className="fill" style={{ width: `${Math.min((totales.potasio/4700)*100, 100)}%` }}></div></div>
+             </div>
+             <div className="barra-progreso-item">
+               <div className="labels"><span>Hierro</span> <span>{totales.hierro.toFixed(1)}mg</span></div>
+               <div className="track"><div className="fill" style={{ width: `${Math.min((totales.hierro/18)*100, 100)}%`, backgroundColor: '#ff8042' }}></div></div>
+             </div>
+           </div>
+         </div>
+         </div>
+         {isLoggedIn && (
+         <div className="seccion-historial">
+           <div>
+             <label className="label-historial">Consultar Historial:</label>
+             <input
+               type="date"
+               className="input-fecha"
+               defaultValue={new Date().toISOString().split('T')[0]}
+               onChange={(e) => cargarHistorial(e.target.value)}
+             />
+           </div>
+
+           <button onClick={guardarEnHistorial} className="btn-guardar">
+             Guardar Consumo de Hoy
+           </button>
+
+           <div className="export-buttons">
+             <button onClick={exportarCSV} className="btn-csv">
+               📄 CSV
+             </button>
+             <button onClick={exportarPDF} className="btn-pdf">
+               📑 PDF
+             </button>
+           </div>
+         </div>
+         )}
         
       </div>
     </div>

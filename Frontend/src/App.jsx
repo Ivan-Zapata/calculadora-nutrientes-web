@@ -36,8 +36,8 @@ function App() {
   return (
     <div className="App">
       <nav className="app-navbar">
-        <span>{isLoggedIn ? `Bienvenido, ${localStorage.getItem('userNombre')}` : 'Calculadora de Nutrientes'}</span>
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+        <span className="app-welcome">{isLoggedIn ? `Bienvenido, ${localStorage.getItem('userNombre')}` : 'Calculadora de Nutrientes'}</span>
+        <div className="navbar-actions">
           <button onClick={() => setIsDarkMode(!isDarkMode)} className="app-btn-theme">
             {isDarkMode ? '☀️' : '🌙'}
           </button>
